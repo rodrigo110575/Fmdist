@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#237a45">
+  <title>Fmdist | Catálogo y pedidos</title>
+  <style>
+    :root{--green:#237a45;--green-soft:#e8f4eb;--ink:#202820;--muted:#667067;--line:#e2e8e3;--bg:#f7f9f7;--white:#fff}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    header{background:var(--white);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+    .wrap{max-width:980px;margin:auto;padding:16px}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:25px;font-weight:800;letter-spacing:-.5px}.brand span{color:var(--green)}
+    .sub{color:var(--muted);font-size:13px;margin-top:2px}.cart-pill{border:0;border-radius:999px;background:var(--green);color:white;padding:11px 15px;font-weight:700}
+    .tools{display:grid;grid-template-columns:1fr 190px;gap:10px;margin-top:16px}input,select{width:100%;padding:12px;border:1px solid #d5ddd6;border-radius:12px;background:white;font:inherit;min-width:0}
+    main{max-width:980px;margin:auto;padding:18px 16px 110px}.intro{margin:8px 0 18px}.intro h1{font-size:24px;margin:0 0 4px}.intro p{margin:0;color:var(--muted)}
+    .notice{background:#fff8e6;border:1px solid #f0dfb5;padding:13px 14px;border-radius:12px;color:#65501e;margin:16px 0}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.product{background:white;border:1px solid var(--line);border-radius:15px;padding:13px;display:flex;flex-direction:column;min-width:0}
+    .photo{height:130px;border-radius:10px;background:#f0f3f0;display:flex;align-items:center;justify-content:center;color:#9aa49b;font-size:13px;margin-bottom:10px;overflow:hidden}.photo img{width:100%;height:100%;object-fit:cover}
+    .tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px}.tag{font-size:11px;font-weight:700;border-radius:99px;padding:3px 8px;background:#edf0ed;color:#58615a}.tag.green{background:var(--green-soft);color:#21683c}.tag.out{background:#fcebea;color:#a33b35}
+    .name{font-weight:750;font-size:16px;margin:0 0 3px}.meta{color:var(--muted);font-size:13px}.price{font-weight:800;font-size:17px;margin:10px 0}.price small{font-weight:500;color:var(--muted);font-size:12px}
+    .buyrow{display:flex;align-items:center;gap:8px;margin-top:auto}.qty{width:66px;padding:9px}.add{flex:1;border:0;border-radius:10px;background:var(--green);color:white;font-weight:700;padding:10px}.add:disabled{background:#b9c3bb}
+    .empty{background:white;border:1px dashed #cbd5cc;border-radius:15px;padding:30px 18px;text-align:center;color:var(--muted);grid-column:1/-1}
+    .bottom{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);padding:12px 16px;z-index:6}.bottom-inner{max-width:980px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}.total{font-weight:800}.send{background:#168447;color:white;border:0;border-radius:12px;padding:13px 17px;font-weight:800;font-size:15px}.send:disabled{background:#aeb9b0}
+    .foot{color:var(--muted);font-size:12px;text-align:center;margin-top:25px}
+    @media(min-width:680px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.photo{height:155px}}
+    @media(max-width:420px){.tools{grid-template-columns:1fr}.brand{font-size:22px}.bottom-inner{align-items:center}.send{padding:12px}.total{font-size:14px}}
+  </style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><div><div class="brand"><span>F</span>mdist</div><div class="sub">Catálogo de productos y pedidos</div></div><button class="cart-pill" onclick="document.getElementById('pedido').scrollIntoView({behavior:'smooth'})">Mi pedido (<span id="count">0</span>)</button></div>
+  <div class="tools"><input id="search" type="search" placeholder="Buscar productos…" aria-label="Buscar productos"><select id="category" aria-label="Filtrar por categoría"><option value="">Todas las categorías</option></select></div>
+</div></header>
+<main>
+  <section class="intro"><h1>Productos</h1><p>Elegí los productos y cantidades para armar tu pedido.</p></section>
+  <div id="setupNotice" class="notice">El catálogo está preparado, pero todavía falta cargar la lista de productos y configurar el WhatsApp de recepción. No se muestran productos hasta incorporar el catálogo real.</div>
+  <section id="products" class="grid" aria-live="polite"></section>
+  <section id="pedido" class="foot">Los pedidos se envían por WhatsApp para confirmar disponibilidad y entrega.</section>
+</main>
+<div class="bottom"><div class="bottom-inner"><div><div class="total" id="total">0 productos seleccionados</div><div class="sub">El pedido se envía por WhatsApp</div></div><button id="send" class="send" disabled onclick="sendOrder()">Enviar pedido</button></div></div>
+<script>
+// CONFIGURACIÓN: reemplazar por el número de WhatsApp de Fmdist, con código de país y sin + ni espacios.
+const WHATSAPP_NUMBER = "549XXXXXXXXXX";
+// CARGA DE PRODUCTOS: agregar aquí los productos reales cuando esté disponible la lista.
+// Campos: name, category, brand, unit, presentation, price, status ("Disponible" o "Sin stock"), type ("Orgánico", "Agroecológico" o "Convencional"), photo (URL opcional).
+const productsData = [];
+const order = new Map();
+const money = n => new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:2}).format(n);
+const el = id => document.getElementById(id);
+function init(){
+  const cats=[...new Set(productsData.map(p=>p.category).filter(Boolean))].sort();
+  cats.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;el('category').appendChild(o)});
+  el('search').addEventListener('input',render);el('category').addEventListener('change',render);render();
+  if(productsData.length)el('setupNotice').hidden=true;
+}
+function render(){
+  const q=el('search').value.trim().toLowerCase(),cat=el('category').value;
+  const list=productsData.filter(p=>(!cat||p.category===cat)&&(!q||[p.name,p.brand,p.category,p.type].join(' ').toLowerCase().includes(q)));
+  const root=el('products');root.innerHTML='';
+  if(!list.length){root.innerHTML=`<div class="empty">${productsData.length?'No encontramos productos con esa búsqueda.':'Cuando incorporemos la lista de productos, el catálogo aparecerá acá.'}</div>`;return}
+  list.forEach((p)=>{
+    const card=document.createElement('article');card.className='product';
+    const qty=order.get(p.id)?.qty||1, unavailable=p.status==='Sin stock';
+    const photo=p.photo?`<div class="photo"><img src="${escapeAttr(p.photo)}" alt="${escapeAttr(p.name)}"></div>`:`<div class="photo">Sin fotografía</div>`;
+    const tag=p.type?`<span class="tag ${p.type==='Orgánico'||p.type==='Agroecológico'?'green':''}">${escapeHtml(p.type)}</span>`:'';
+    card.innerHTML=`${photo}<div class="tags">${tag}<span class="tag ${unavailable?'out':'green'}">${escapeHtml(p.status||'Consultar')}</span></div><h2 class="name">${escapeHtml(p.name)}</h2><div class="meta">${[p.brand,p.presentation,p.unit].filter(Boolean).map(escapeHtml).join(' · ')}</div><div class="price">${p.price!=null?money(Number(p.price)):'Consultar precio'}</div><div class="buyrow"><input class="qty" type="number" min="1" step="1" value="${qty}" aria-label="Cantidad de ${escapeAttr(p.name)}" ${unavailable?'disabled':''}><button class="add" ${unavailable?'disabled':''}>${unavailable?'Sin stock':order.has(p.id)?'Actualizar':'Agregar'}</button></div>`;
+    const input=card.querySelector('input'),button=card.querySelector('button');button.addEventListener('click',()=>{const n=Math.max(1,parseInt(input.value,10)||1);order.set(p.id,{product:p,qty:n});updateCart();button.textContent='Actualizado';});
+    root.appendChild(card);
+  });
+}
+function updateCart(){let count=0;order.forEach(v=>count+=v.qty);el('count').textContent=count;el('total').textContent=count+' producto'+(count===1?' seleccionado':'s seleccionados');el('send').disabled=count===0;}
+function sendOrder(){
+  if(!order.size)return;
+  if(WHATSAPP_NUMBER.includes('X')){alert('Falta configurar el número de WhatsApp de Fmdist.');return;}
+  let lines=['Hola, quiero realizar este pedido:',''];order.forEach(({product:p,qty})=>lines.push(`${qty} x ${p.name}${p.presentation?' ('+p.presentation+')':''}`));
+  lines.push('','Quedo a la espera de la confirmación.');window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`,'_blank');
+}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function escapeAttr(s){return escapeHtml(s).replace(/`/g,'&#96;');}
+init();
+</script>
+</body>
+</html>
