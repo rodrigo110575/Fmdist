@@ -1,0 +1,38 @@
+[
+  {
+    "id": "P001",
+    "name": "Arroz yamaní integral",
+    "category": "Arroces",
+    "brand": "FM Dist - prueba",
+    "unit": "kg",
+    "presentation": "A granel",
+    "price": 3200,
+    "status": "Disponible",
+    "type": "Agroecológico",
+    "photo": ""
+  },
+  {
+    "id": "P002",
+    "name": "Avena arrollada",
+    "category": "Cereales",
+    "brand": "Triskel",
+    "unit": "kg",
+    "presentation": "A granel",
+    "price": 2800,
+    "status": "Disponible",
+    "type": "Orgánico",
+    "photo": ""
+  },
+  {
+    "id": "P003",
+    "name": "Lentejas",
+    "category": "Legumbres",
+    "brand": "A granel",
+    "unit": "kg",
+    "presentation": "A granel",
+    "price": 3900,
+    "status": "Disponible",
+    "type": "Convencional",
+    "photo": ""
+  }
+]

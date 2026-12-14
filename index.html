@@ -42,13 +42,21 @@
 <script>
 // CONFIGURACIÓN: reemplazar por el número de WhatsApp de Fmdist, con código de país y sin + ni espacios.
 const WHATSAPP_NUMBER = "549XXXXXXXXXX";
-// CARGA DE PRODUCTOS: agregar aquí los productos reales cuando esté disponible la lista.
-// Campos: name, category, brand, unit, presentation, price, status ("Disponible" o "Sin stock"), type ("Orgánico", "Agroecológico" o "Convencional"), photo (URL opcional).
-const productsData = [];
+// Los productos se cargan desde productos.json. Para agregar o modificar productos,
+// editá ese archivo; no hace falta tocar este index.html.
+let productsData = [];
 const order = new Map();
 const money = n => new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:2}).format(n);
 const el = id => document.getElementById(id);
-function init(){
+async function init(){
+  try {
+    const response = await fetch('./productos.json');
+    if (!response.ok) throw new Error('No se pudo leer productos.json');
+    productsData = await response.json();
+  } catch (error) {
+    el('setupNotice').textContent = 'No se pudo cargar productos.json. Verificá que esté junto a index.html.';
+    console.error(error);
+  }
   const cats=[...new Set(productsData.map(p=>p.category).filter(Boolean))].sort();
   cats.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;el('category').appendChild(o)});
   el('search').addEventListener('input',render);el('category').addEventListener('change',render);render();
