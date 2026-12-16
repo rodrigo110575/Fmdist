@@ -46,5 +46,41 @@
     "status": "Disponible",
     "type": "Convencional",
     "photo": ""
+  },
+  {
+    "id": "P005",
+    "name": "Lenteja turca",
+    "category": "Legumbres",
+    "brand": "Marca Ejemplo",
+    "unit": "kg",
+    "presentation": "Bolsa de 1 kg",
+    "price": 2800,
+    "status": "Disponible",
+    "type": "Convencional",
+    "photo": ""
+  },
+  {
+    "id": "P006",
+    "name": "Ciruela sin carozo",
+    "category": "Frutas deshidratadas",
+    "brand": "Marca Ejemplo",
+    "unit": "kg",
+    "presentation": "Bolsa de 500 g",
+    "price": 4200,
+    "status": "Disponible",
+    "type": "Convencional",
+    "photo": ""
+  },
+  {
+    "id": "P007",
+    "name": "Quinoa orgÃ¡nica",
+    "category": "Semillas y granos",
+    "brand": "Marca Ejemplo",
+    "unit": "kg",
+    "presentation": "Bolsa de 250 g",
+    "price": 5200,
+    "status": "No disponible",
+    "type": "OrgÃ¡nico",
+    "photo": ""
   }
 ]
