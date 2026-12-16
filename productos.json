@@ -34,5 +34,17 @@
     "status": "Disponible",
     "type": "Convencional",
     "photo": ""
+  },
+  {
+    "id": "P004",
+    "name": "Arroz Negro",
+    "category": "Cereales",
+    "brand": "Pampa",
+    "unit": "kg",
+    "presentation": "Doypack",
+    "price": 5000,
+    "status": "Disponible",
+    "type": "Convencional",
+    "photo": ""
   }
 ]
