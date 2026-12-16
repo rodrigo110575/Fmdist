@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FM Dist | Panel de productos</title>
+<style>
+:root{--green:#237a45;--ink:#202820;--muted:#667067;--line:#e2e8e3;--bg:#f5f7f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line)}.wrap{max-width:1120px;margin:auto;padding:16px}
+h1{font-size:23px;margin:0}.muted{color:var(--muted);font-size:13px}
+main{max-width:1120px;margin:auto;padding:18px 16px 50px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}.btn{border:0;border-radius:10px;padding:11px 14px;font-weight:700;background:var(--green);color:white;cursor:pointer}.btn.secondary{background:#e8eee9;color:#26372b}.btn.danger{background:#a43d35}
+.notice{padding:12px 14px;border:1px solid #e8d9a9;background:#fff9e8;border-radius:11px;margin:14px 0}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}.stat{background:white;border:1px solid var(--line);border-radius:11px;padding:10px 14px}
+table{width:100%;border-collapse:collapse;background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}th{background:#edf2ee;font-size:12px}
+td input,td select{width:100%;min-width:90px;padding:8px;border:1px solid #d5ddd6;border-radius:7px;font:inherit}
+td .small{min-width:65px}.actions{white-space:nowrap}.delete{border:0;background:#fcebea;color:#9e332d;border-radius:7px;padding:8px;cursor:pointer}
+.table-wrap{overflow-x:auto;border-radius:12px}.foot{margin-top:16px}
+@media(max-width:700px){h1{font-size:20px}.wrap{padding:13px}main{padding:14px 10px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>FM Dist — Panel de productos</h1><div class="muted">Administración del catálogo</div></div></header>
+<main>
+<p>Desde acá podés importar una planilla, revisar y editar productos, agregar productos manualmente y descargar el catálogo actualizado.</p>
+<div class="notice"><b>Importante:</b> como la web está publicada como sitio estático, el panel no puede escribir directamente en el servidor. Al terminar, descargá <b>productos.json</b> y reemplazá ese archivo en el repositorio de GitHub. Después de publicar los cambios, el catálogo se actualiza.</div>
+<div class="toolbar">
+ <button class="btn" id="add">+ Agregar producto</button>
+ <label class="btn secondary" for="file">Importar Excel / CSV / JSON</label><input id="file" type="file" accept=".xlsx,.xls,.csv,.json" hidden>
+ <button class="btn secondary" id="export">Descargar productos.json</button>
+ <button class="btn secondary" id="template">Descargar plantilla CSV</button>
+ <button class="btn secondary" id="reload">Volver a cargar productos.json</button>
+</div>
+<div class="stats"><div class="stat"><b id="count">0</b><div class="muted">Productos</div></div><div class="stat"><b id="available">0</b><div class="muted">Disponibles</div></div></div>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th><th>Producto</th><th>Categoría</th><th>Marca</th><th>Unidad</th><th>Presentación</th><th>Precio</th><th>Estado</th><th>Tipo</th><th>Foto (URL)</th><th></th>
+</tr></thead><tbody id="rows"></tbody></table></div>
+<p class="muted foot">Columnas para importar: id, name, category, brand, unit, presentation, price, status, type, photo. Si no incluís ID, el panel lo genera automáticamente.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+const fields=['id','name','category','brand','unit','presentation','price','status','type','photo'];
+const labels={id:'ID',name:'Producto',category:'Categoría',brand:'Marca',unit:'Unidad',presentation:'Presentación',price:'Precio',status:'Estado',type:'Tipo',photo:'Foto (URL)'};
+let products=[];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function newId(){let n=1;while(products.some(p=>p.id===`P${String(n).padStart(3,'0')}`))n++;return `P${String(n).padStart(3,'0')}`;}
+function clean(p){const o={};fields.forEach(k=>o[k]=p[k]??'');o.id=String(o.id||newId());o.name=String(o.name||'');o.price=o.price===''?'':Number(String(o.price).replace(',','.'));return o;}
+function render(){
+ $('count').textContent=products.length;$('available').textContent=products.filter(p=>p.status==='Disponible').length;
+ $('rows').innerHTML='';
+ products.forEach((p,i)=>{
+  const tr=document.createElement('tr');
+  tr.innerHTML=fields.map(k=>`<td><input data-i="${i}" data-k="${k}" class="${k==='price'?'small':''}" value="${esc(p[k])}" ${k==='id'?'aria-label="ID"':''}></td>`).join('')+
+  `<td class="actions"><button class="delete" data-del="${i}" title="Eliminar">Eliminar</button></td>`;
+  $('rows').appendChild(tr);
+ });
+ $('rows').querySelectorAll('input').forEach(inp=>inp.addEventListener('change',()=>{
+  const i=Number(inp.dataset.i),k=inp.dataset.k;products[i][k]=k==='price'?(inp.value===''?'':Number(inp.value.replace(',','.'))):inp.value;
+  if(k==='id'&&products.some((p,j)=>j!==i&&p.id===products[i].id)){alert('Ese ID ya existe. Elegí uno distinto.');products[i].id=newId();render();}
+  $('count').textContent=products.length;
+ }));
+ $('rows').querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{if(confirm('¿Eliminar este producto?')){products.splice(Number(b.dataset.del),1);render();}}));
+}
+async function load(){
+ try{const r=await fetch('./productos.json?ts='+Date.now());if(!r.ok)throw Error();const data=await r.json();if(!Array.isArray(data))throw Error();products=data.map(clean);render();}
+ catch(e){alert('No se pudo leer productos.json. Podés importar un archivo desde el botón Importar.');}
+}
+$('add').onclick=()=>{products.push(clean({id:newId(),name:'Nuevo producto',category:'',brand:'',unit:'kg',presentation:'',price:'',status:'Disponible',type:'Convencional',photo:''}));render();};
+$('export').onclick=()=>{
+ const blob=new Blob([JSON.stringify(products.map(clean),null,2)+'\n'],{type:'application/json;charset=utf-8'});
+ download(blob,'productos.json');
+};
+$('template').onclick=()=>{
+ const csv=fields.join(';')+'\n'+fields.map(()=> '').join(';')+'\n';
+ download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),'plantilla_productos_fmdist.csv');
+};
+$('reload').onclick=load;
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href);}
+$('file').onchange=async ev=>{
+ const file=ev.target.files[0];if(!file)return;
+ try{
+  let incoming=[];
+  if(file.name.toLowerCase().endsWith('.json')){incoming=JSON.parse(await file.text());}
+  else{
+   if(!window.XLSX)throw Error('No se pudo cargar el lector de Excel. Revisá tu conexión.');
+   const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];
+   incoming=XLSX.utils.sheet_to_json(ws,{defval:''});
+  }
+  if(!Array.isArray(incoming))throw Error('El archivo no contiene una lista de productos.');
+  incoming=incoming.map(row=>{
+   const normalized={};
+   Object.entries(row).forEach(([k,v])=>{
+    const key=fields.find(f=>f.toLowerCase()===String(k).trim().toLowerCase());
+    if(key)normalized[key]=v;
+   });
+   return clean(normalized);
+  }).filter(p=>p.name);
+  if(!incoming.length)throw Error('No encontré productos. Revisá los encabezados de las columnas.');
+  const replace=confirm(`Encontré ${incoming.length} productos. Aceptar = reemplazar todo el catálogo. Cancelar = agregarlos a los actuales.`);
+  if(replace)products=incoming;
+  else{
+   const ids=new Set(products.map(p=>p.id));
+   incoming.forEach(p=>{if(ids.has(p.id))p.id=newId();ids.add(p.id);products.push(p);});
+  }
+  render();alert(`Importación lista: ${incoming.length} productos procesados. Ahora descargá productos.json.`);
+ }catch(e){alert('No se pudo importar: '+e.message);}
+ ev.target.value='';
+};
+load();
+</script>
+</body></html>

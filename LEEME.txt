@@ -1,37 +1,17 @@
-FM DIST - PRUEBA DE CATALOGO
+FM DIST — PANEL DE PRODUCTOS
 
-ARCHIVOS
-- index.html: la página web. No hace falta modificarlo para cargar productos.
-- productos.json: lista de productos de prueba.
+Archivos:
+- index.html: catálogo actual, conservado sin cambios.
+- productos.json: los tres productos del archivo que enviaste. Ya tenían IDs P001, P002 y P003.
+- admin.html: panel para importar Excel/CSV/JSON, editar, agregar y eliminar productos y descargar productos.json.
 
-IMPORTANTE
-Los 3 productos y sus precios son SOLO DE PRUEBA. Reemplazalos por datos reales antes de usar el catálogo con clientes.
-El número de WhatsApp todavía está sin configurar (marcador 549XXXXXXXXXX dentro de index.html), por eso el envío real no funcionará hasta poner el número del comercio.
+Instalación:
+1. Subí los tres archivos a la raíz del repositorio de GitHub, donde está index.html.
+2. Conservá los nombres exactos: index.html, productos.json y admin.html.
+3. Publicá los cambios en Render.
+4. Abrí /admin.html para administrar productos.
+5. En el panel, importá tu Excel, revisá los datos y descargá productos.json.
+6. Reemplazá productos.json en GitHub por el descargado y volvé a publicar.
 
-COMO AGREGAR PRODUCTOS
-1. Abrí productos.json con un editor de texto.
-2. Copiá un bloque de producto completo, desde { hasta }.
-3. Pegalo dentro del array, separando cada producto con una coma.
-4. Cambiá id, name, category, brand, unit, presentation, price, status y type.
-5. Guardá el archivo.
-
-CAMPOS
-- id: identificador único, por ejemplo P004.
-- name: nombre del producto.
-- category: categoría que aparecerá automáticamente en el filtro.
-- brand: marca.
-- unit: unidad para mostrar, por ejemplo kg, 500 g o unidad.
-- presentation: detalle, por ejemplo A granel o Bolsa cerrada.
-- price: número sin signo $ ni separador de miles.
-- status: Disponible o Sin stock.
-- type: Orgánico, Agroecológico o Convencional.
-- photo: URL de imagen o texto vacío "".
-
-PARA SUBIR A GITHUB
-1. Descomprimí este ZIP.
-2. Entrá al repositorio fmdist.
-3. Subí los DOS archivos index.html y productos.json a la carpeta principal (raíz).
-4. Si GitHub pregunta si querés reemplazar index.html, confirmá: esta versión mantiene el diseño y hace que los productos y categorías se lean desde productos.json.
-5. Render actualizará el sitio automáticamente cuando termine el deploy.
-
-NOTA: No subas el ZIP como único archivo. Hay que subir los dos archivos que están dentro.
+Límite importante:
+El sitio actual es estático. Por eso el panel no puede guardar cambios directamente en el servidor. El guardado se hace descargando productos.json y reemplazándolo en GitHub. No se modificó la lógica del catálogo ni el número de WhatsApp.
